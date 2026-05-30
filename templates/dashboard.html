@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="animate-fade-in space-y-8">
+
+  <!-- Header -->
+  <header>
+    <h1 class="text-4xl font-bold serif mb-1" style="color: var(--deep-blue);">Dashboard</h1>
+    <p style="color: var(--text-muted);">Skincare review sentiment insights at a glance.</p>
+  </header>
+
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="glass-card p-6 border-l-4" style="border-color: var(--soft-blue);">
+      <p class="text-sm uppercase tracking-wider font-bold mb-2" style="color: var(--text-muted);">Total Reviews</p>
+      <h3 class="text-4xl font-bold" style="color: var(--deep-blue);">
+        <span class="counter" data-target="{{ summary.total_reviews }}">0</span>
+      </h3>
+    </div>
+    <div class="glass-card p-6 border-l-4" style="border-color: var(--accent-light);">
+      <p class="text-sm uppercase tracking-wider font-bold mb-2" style="color: var(--text-muted);">Positive Sentiment
+      </p>
+      <h3 class="text-4xl font-bold" style="color: var(--deep-blue);">
+        <span class="counter" data-target="{{ summary.sentiment_score|replace('%','') }}" data-suffix="%">0</span>
+      </h3>
+    </div>
+    <div class="glass-card p-6 border-l-4" style="border-color: var(--deep-blue);">
+      <p class="text-sm uppercase tracking-wider font-bold mb-2" style="color: var(--text-muted);">Aspects Tracked</p>
+      <h3 class="text-4xl font-bold" style="color: var(--deep-blue);">
+        <span class="counter" data-target="{{ summary.aspects_tracked }}">0</span>
+      </h3>
+    </div>
+  </div>
+
+  <!-- Row 1: Bar + Doughnut -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <div class="glass-card p-8">
+      <h4 class="text-xl font-bold serif mb-1" style="color: var(--deep-blue);">Positive Sentiment by Aspect</h4>
+      <p class="text-sm mb-6" style="color: var(--text-muted);">% of positive reviews per aspect category</p>
+      <div class="relative w-full" style="height:260px;">
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+
+    <div class="glass-card p-8">
+      <h4 class="text-xl font-bold serif mb-1" style="color: var(--deep-blue);">Review Distribution by Aspect</h4>
+      <p class="text-sm mb-6" style="color: var(--text-muted);">Total number of reviews per aspect</p>
+      <div class="relative w-full" style="height:260px;">
+        <canvas id="doughnutChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Row 2: Sentiment Breakdown + Word Cloud -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <div class="glass-card p-8">
+      <h4 class="text-xl font-bold serif mb-1" style="color: var(--deep-blue);">Sentiment Breakdown by Aspect</h4>
+      <p class="text-sm mb-6" style="color: var(--text-muted);">Positive, neutral and negative distribution across all
+        aspect categories</p>
+      <div class="relative w-full" style="height:300px;">
+        <canvas id="breakdownChart"></canvas>
+      </div>
+    </div>
+
+    <div class="glass-card p-8">
+      <h4 class="text-xl font-bold serif mb-1" style="color: var(--deep-blue);">Top Words in Reviews</h4>
+      <p class="text-sm mb-6" style="color: var(--text-muted);">Most frequently used words in the review corpus</p>
+      <div class="relative w-full flex items-center justify-center" style="height:300px;">
+        <canvas id="wordCloudCanvas"></canvas>
+      </div>
+    </div>
+
+
+</section>
+
+<script>
+  const aspects = {{ aspects    | tojson }};
+  const posValues = {{ pos_values | tojson }};
+  const negValues = {{ neg_values | tojson }};
+  const neuValues = {{ neu_values | tojson }};
+  const distLbls = {{ dist_labels  | tojson }};
+  const distVals = {{ dist_values  | tojson }};
+
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+  const tick = isDark ? '#94A3B8' : '#6b7280';
+  const grid = isDark ? '#1e293b' : '#f0f0f0';
+  const capAspects = aspects.map(cap);
+  const capDist = distLbls.map(cap);
+
+  // 1 — Positive % per aspect (bar)
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: capAspects,
+      datasets: [{
+        label: 'Positive (%)', data: posValues,
+        backgroundColor: '#1E3A8A', borderRadius: 8, borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          min: 0, max: 100, grid: { color: grid },
+          ticks: { color: tick, callback: v => v + '%' }
+        },
+        x: { grid: { display: false }, ticks: { color: tick } }
+      }
+    }
+  });
+
+  // 2 — Reviews per aspect (doughnut)
+  new Chart(document.getElementById('doughnutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: capDist,
+      datasets: [{
+        data: distVals,
+        backgroundColor: ['#1E3A8A', '#3B82F6', '#60A5FA', '#93C5FD'],
+        borderWidth: 0, hoverOffset: 12
+      }]
+    },
+    options: {
+      maintainAspectRatio: false, cutout: '58%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: tick, padding: 20, font: { size: 13 } }
+        }
+      }
+    }
+  });
+
+  // 3 — Grouped sentiment breakdown per aspect
+  new Chart(document.getElementById('breakdownChart'), {
+    type: 'bar',
+    data: {
+      labels: capAspects,
+      datasets: [
+        { label: 'Positive', data: posValues, backgroundColor: '#1E3A8A', borderRadius: 4 },
+        { label: 'Neutral', data: neuValues, backgroundColor: '#60A5FA', borderRadius: 4 },
+        { label: 'Negative', data: negValues, backgroundColor: '#93C5FD', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: { color: tick, padding: 20, font: { size: 13 } }
+        }
+      },
+      scales: {
+        y: {
+          min: 0, max: 100, grid: { color: grid },
+          ticks: { color: tick, callback: v => v + '%' }
+        },
+        x: { grid: { display: false }, ticks: { color: tick } }
+      }
+    }
+  });
+
+  //4 - Word Cloud
+
+  const wordData = {{ top_words | tojson }};
+  const canvas = document.getElementById('wordCloudCanvas');
+
+  canvas.width = canvas.parentElement.offsetWidth;
+  canvas.height = 300;
+
+  WordCloud(canvas, {
+    list: wordData,
+    gridSize: 10,
+    weightFactor: function (size) { return Math.log2(size) * 6; },
+    fontFamily: 'Plus Jakarta Sans, sans-serif',
+    color: function () {
+      const colors = ['#1E3A8A', '#3B82F6', '#60A5FA', '#93C5FD'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    },
+    rotateRatio: 0.3,
+    backgroundColor: 'transparent',
+    shrinkToFit: true,
+    drawOutOfBound: false
+  });
+</script>
+
+{% endblock %}

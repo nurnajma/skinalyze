@@ -1,0 +1,23 @@
+<nav class="sticky top-0 z-50 px-6 py-4 glass-card m-4 mt-2 flex items-center justify-between shadow-sm"
+    style="background: var(--nav-bg);">
+    <div class="flex items-center gap-2">
+        <div class="w-10 h-10 bg-[#1E3A8A] rounded-full flex items-center justify-center text-white"><i
+                class="fa-solid fa-droplet"></i></div>
+        <span class="text-2xl font-bold tracking-tight serif text-[#1E3A8A]"
+            style="color: var(--deep-blue);">SKINALYZE</span>
+    </div>
+
+    <div id="main-nav" class="hidden md:flex items-center gap-8">
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if active == 'dashboard' %}active{% endif %}" id="nav-dashboard">Dashboard</a>
+        <a href="{{ url_for('analyzer') }}" class="nav-link {% if active == 'analyzer' %}active{% endif %}" id="nav-analyzer">Analyzer</a>
+        <a href="{{ url_for('about') }}" class="nav-link {% if active == 'about' %}active{% endif %}" id="nav-about">About</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+        <button onclick="toggleTheme()" class="theme-toggle-btn" title="Toggle Dark/Light Mode">
+            <i id="theme-icon" class="fa-solid fa-moon"></i>
+        </button>
+        <button class="md:hidden p-2" onclick="toggleMobileMenu()" style="color: var(--text-dark);"><i
+                class="fa-solid fa-bars"></i></button>
+    </div>
+</nav>

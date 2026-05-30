@@ -1,0 +1,84 @@
+from flask import Flask, render_template, request, jsonify
+from services.predict import predict
+from collections import Counter          
+import pandas as pd
+import os
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    import json
+    scores_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "scores.json")
+    try: 
+        with open(scores_path) as f:
+            scores = json.load(f)
+    except: 
+        scores = {"aspect_accuracy": 83.0, "sentiment_accuracy": 64.0}
+    
+    return render_template("index.html", active="home", scores=scores)
+
+@app.route("/dashboard")
+def dashboard():
+    import os
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    df = pd.read_csv(os.path.join(BASE_DIR, "static", "data", "labelled_reviews.csv"))
+
+    pos    = (df["sentiment"] == "positive").sum()
+    total  = len(df)
+    aspects = df["aspect"].unique().tolist()
+
+    summary = {
+        "total_reviews":   total,
+        "sentiment_score": f"{round(pos / total * 100)}%",
+        "aspects_tracked": df["aspect"].nunique()
+    }
+
+    # ── word cloud ──────────────────────────────────────────────
+    all_words = []
+    for review in df["review_text"].dropna():
+        words = str(review).lower().split()
+        all_words.extend([w for w in words if len(w) > 3])
+
+    word_counts = Counter(all_words)
+    top_words   = [[word, count] for word, count in word_counts.most_common(80)]
+    # ────────────────────────────────────────────────────────────
+
+    return render_template("dashboard.html",       # ← return is LAST
+        summary     = summary,
+        aspects     = aspects,
+        pos_values  = [round(df[df["aspect"]==a]["sentiment"].eq("positive").mean()*100) for a in aspects],
+        neg_values  = [round(df[df["aspect"]==a]["sentiment"].eq("negative").mean()*100) for a in aspects],
+        neu_values  = [round(df[df["aspect"]==a]["sentiment"].eq("neutral").mean()*100)  for a in aspects],
+        dist_labels = df["aspect"].value_counts().index.tolist(),
+        dist_values = df["aspect"].value_counts().tolist(),
+        top_words   = top_words,
+        page        = "dashboard",
+        active      = "dashboard"
+    )
+
+@app.route("/analyzer")
+def analyzer():
+    return render_template("analyzer.html", active="analyzer")
+
+@app.route("/about")
+def about():
+    return render_template("about.html", active="about")
+
+@app.route("/analyze", methods=["POST"])
+def analyze():
+    data = request.get_json()
+
+    if not data or "review" not in data:
+        return jsonify({"error": "No review text provided"}), 400
+
+    review = data["review"].strip()
+
+    if len(review) < 5:
+        return jsonify({"error": "Review is too short to analyze"}), 400
+
+    result = predict(review)
+    return jsonify(result)
+
+if __name__ == "__main__":
+    app.run(debug=True)

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" style="height:100%; overflow:hidden;">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKINALYZE | Intelligent Skincare Informatics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --deep-blue: #1E3A8A;
+            --soft-blue: #93C5FD;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #F0F4F8;
+            color: #1E293B;
+        }
+
+        .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <nav class="absolute top-0 w-full z-10 p-6 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center text-[#1E3A8A]">
+                <i class="fa-solid fa-droplet"></i>
+            </div>
+            <span class="text-xl font-bold tracking-tight serif text-white">SKINALYZE</span>
+        </div>
+    </nav>
+
+    <section class="hero-gradient h-screen flex items-center px-6 relative overflow-hidden">
+        <!-- Background blobs -->
+        <div class="absolute top-20 right-[-10%] w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-10 left-[-5%] w-64 h-64 bg-blue-400/20 rounded-full blur-3xl"></div>
+
+        <div class="container mx-auto grid lg:grid-cols-2 gap-12 items-center relative z-10">
+
+            <!-- Left: Text -->
+            <div class="text-white">
+                <span class="uppercase tracking-[0.3em] text-xs font-bold opacity-80 mb-3 block">
+                    Skincare Informatics
+                </span>
+                <h1 class="text-5xl md:text-6xl font-bold serif leading-tight mb-4">
+                    <span id="typed-text"></span><span class="animate-pulse">|</span>
+                </h1>
+                <p class="text-base md:text-lg opacity-90 mb-7 max-w-xl leading-relaxed">
+                    Decode skincare product reviews instantly. The ML sentiment analysis uncovers the truth behind
+                    effectiveness, texture, packaging, and price.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="{{ url_for('dashboard') }}"
+                        class="px-8 py-3 bg-white text-[#1E3A8A] rounded-full font-bold text-center hover:shadow-2xl transition-all transform hover:-translate-y-1">
+                        View Analytics Dashboard
+                    </a>
+                    <a href="{{ url_for('analyzer') }}"
+                        class="px-8 py-3 bg-transparent border-2 border-white/50 text-white rounded-full font-bold text-center hover:bg-white/10 transition-all">
+                        Try Sentiment Analyzer
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Image card -->
+            <div class="hidden lg:block relative">
+                <div class="glass p-4 rounded-[40px] shadow-2xl floating">
+                    <img src="https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&q=80&w=800"
+                        alt="Skincare Product" class="rounded-[32px] w-full h-[380px] object-cover">
+
+                    <!-- Badge — corrected to actual model accuracy -->
+                    <!-- replace the existing badge div -->
+                    <div class="absolute -bottom-5 -left-6 glass p-4 rounded-2xl shadow-xl">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 bg-green-100 text-green-600 rounded-lg">
+                                    <i class="fa-solid fa-chart-bar text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-gray-500 uppercase font-bold">Aspect Accuracy</div>
+                                    <div class="text-lg font-bold text-[#1E3A8A]">{{ scores.aspect_accuracy }}% SVM
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                                    <i class="fa-solid fa-face-smile text-sm"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-gray-500 uppercase font-bold">Sentiment Accuracy</div>
+                                    <div class="text-lg font-bold text-[#1E3A8A]">{{ scores.sentiment_accuracy }}% SVM
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <script>
+        const phrases = ["Science Meets Self-Care.", "Decode Your Skincare.", "Know What Works."];
+        let pi = 0, ci = 0, deleting = false;
+
+        function type() {
+            const current = phrases[pi];
+            const el = document.getElementById('typed-text');
+            if (!deleting) {
+                el.textContent = current.slice(0, ++ci);
+                if (ci === current.length) { deleting = true; setTimeout(type, 1800); return; }
+            } else {
+                el.textContent = current.slice(0, --ci);
+                if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
+            }
+            setTimeout(type, deleting ? 40 : 80);
+        }
+        type();
+    </script>
+
+</body>
+
+</html>
