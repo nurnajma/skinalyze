@@ -8,6 +8,8 @@ from sentiment_lexicon import count_sentiment_words
 from scipy.sparse import hstack
 import sklearn.metrics as sm
 import json
+from sklearn.preprocessing import OneHotEncoder
+import numpy as np
 
 # =========================
 # 1️⃣ LOAD DATA
@@ -81,9 +83,17 @@ X_test_char  = char_vectorizer.transform(test["clean_review"])
 lexicon_train = [count_sentiment_words(t) for t in train["clean_review"]]
 lexicon_test  = [count_sentiment_words(t) for t in test["clean_review"]]
 
-# combine word TF-IDF + char n-grams + lexicon
-X_train_sent = hstack([X_train, X_train_char, lexicon_train])
-X_test_sent  = hstack([X_test,  X_test_char,  lexicon_test])
+# aspect-aware feature — encode predicted aspect as one-hot
+aspect_encoder = OneHotEncoder(sparse_output=True, handle_unknown="ignore")
+aspect_train_feat = aspect_encoder.fit_transform(train[["aspect"]])
+
+# for test set use predicted aspect (what the model would see at inference)
+aspect_pred_df = pd.DataFrame(aspect_pred, columns=["aspect"])
+aspect_test_feat  = aspect_encoder.transform(aspect_pred_df)
+
+# add to combined feature matrix
+X_train_sent = hstack([X_train, X_train_char, lexicon_train, aspect_train_feat])
+X_test_sent  = hstack([X_test,  X_test_char,  lexicon_test,  aspect_test_feat])
 
 # find best C with cross-validation
 param_grid = {'C': [0.1, 0.5, 1.0, 1.5, 2.0]}
@@ -124,6 +134,7 @@ print("\nScores saved to models/scores.json ✅")
 joblib.dump(vectorizer, os.path.join(MODELS_FOLDER, "tfidf_vectorizer.pkl"))
 joblib.dump(aspect_model, os.path.join(MODELS_FOLDER, "aspect_model.pkl"))
 joblib.dump(sentiment_model, os.path.join(MODELS_FOLDER, "sentiment_model.pkl"))
+joblib.dump(aspect_encoder, os.path.join(MODELS_FOLDER, "aspect_encoder.pkl"))
 
 print(train["sentiment"].value_counts())
 print("\nModels saved ✅")

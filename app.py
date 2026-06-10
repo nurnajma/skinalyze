@@ -74,8 +74,17 @@ def analyze():
 
     review = data["review"].strip()
 
-    if len(review) < 5:
-        return jsonify({"error": "Review is too short to analyze"}), 400
+    if len(review) < 10:
+        return jsonify({"error": "Review is too short. Please enter a meaningful review."}), 400
+
+    # reject input with less than 3 words
+    if len(review.split()) < 3:
+        return jsonify({"error": "Please enter at least 3 words for accurate analysis."}), 400
+
+    # reject input that is mostly non-alphabetic (numbers, symbols, gibberish)
+    alpha_chars = sum(c.isalpha() for c in review)
+    if alpha_chars / len(review) < 0.5:
+        return jsonify({"error": "Invalid input. Please enter a valid skincare product review."}), 400
 
     result = predict(review)
     return jsonify(result)

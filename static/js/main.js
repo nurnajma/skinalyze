@@ -98,27 +98,37 @@ function renderChart() {
 
 async function analyzeSentiment() {
     const input = document.getElementById('analyzer-input');
-    if (!input || !input.value.trim()) return;
+    const text  = input ? input.value.trim() : '';
+
+    // frontend validation
+    if (!text) {
+        showToast('Please enter a review before running analysis.', 'error');
+        return;
+    }
+    if (text.split(/\s+/).length < 3) {
+        showToast('Please enter at least 3 words for accurate analysis.', 'error');
+        return;
+    }
 
     const btn = document.getElementById('analyze-btn');
     btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Analyzing...';
-    btn.disabled = true;
+    btn.disabled  = true;
 
     try {
         const response = await fetch('/analyze', {
-            method: 'POST',
+            method:  'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ review: input.value })
+            body:    JSON.stringify({ review: text })
         });
 
         const result = await response.json();
 
         if (!response.ok) {
-            alert('Error: ' + (result.error || 'Analysis failed'));
+            showToast(result.error || 'Analysis failed. Please try again.', 'error');  // ← was alert()
             return;
         }
 
-        const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+        const setEl    = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
         const setClass = (id, cls) => { const el = document.getElementById(id); if (el) el.className = cls; };
 
         setEl('aspects-count', Object.keys(result.aspects || {}).length);
@@ -129,12 +139,13 @@ async function analyzeSentiment() {
 
         renderAspectResults(result.aspects || {});
         document.getElementById('analyzer-result').classList.remove('hidden');
+
     } catch (error) {
         console.error('Error:', error);
-        alert('Error analyzing sentiment. Please try again.');
+        showToast('Something went wrong. Please try again.', 'error');  // ← was alert()
     } finally {
         btn.innerHTML = 'Run Analysis';
-        btn.disabled = false;
+        btn.disabled  = false;
     }
 }
 
@@ -227,4 +238,15 @@ function setSample(text) {
     const input = document.getElementById('analyzer-input');
     input.value = text;
     input.focus();
+}
+
+function showToast(message, type = 'error') {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.className = type;
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 3000);
 }

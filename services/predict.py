@@ -1,6 +1,9 @@
 import joblib, os, re
 from services.sentiment_lexicon import count_sentiment_words
 from scipy.sparse import hstack
+import pandas as pd
+from nltk.stem import WordNetLemmatizer
+_lemmatizer = WordNetLemmatizer()
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS   = os.path.join(BASE_DIR, "models")
@@ -9,12 +12,14 @@ vectorizer      = joblib.load(os.path.join(MODELS, "tfidf_vectorizer.pkl"))
 char_vectorizer = joblib.load(os.path.join(MODELS, "char_vectorizer.pkl"))
 aspect_model    = joblib.load(os.path.join(MODELS, "aspect_model.pkl"))
 sentiment_model = joblib.load(os.path.join(MODELS, "sentiment_model.pkl"))
+aspect_encoder  = joblib.load(os.path.join(MODELS, "aspect_encoder.pkl"))
 
 def clean_text(text):
     text = str(text).lower()
     text = re.sub(r"http\S+", "", text)
     text = re.sub(r"[^a-z\s]", "", text)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    return " ".join(_lemmatizer.lemmatize(w) for w in text.split())
 
 def split_into_clauses(text):
     # split on sentence endings AND contrast words that signal new aspect
@@ -29,10 +34,14 @@ def predict_clause(text):
     tfidf_vec   = vectorizer.transform([cleaned])
     char_vec    = char_vectorizer.transform([cleaned])
     lexicon_vec = count_sentiment_words(cleaned)
-    combined    = hstack([tfidf_vec, char_vec, [lexicon_vec]])
 
-    aspect    = aspect_model.predict(tfidf_vec)[0]
-    sentiment = sentiment_model.predict(combined)[0]
+    # get aspect first — use it as feature for sentiment
+    aspect      = aspect_model.predict(tfidf_vec)[0]
+    aspect_feat = aspect_encoder.transform(pd.DataFrame([[aspect]], columns=["aspect"]))
+
+    combined    = hstack([tfidf_vec, char_vec, [lexicon_vec], aspect_feat])
+    sentiment   = sentiment_model.predict(combined)[0]
+
     return aspect, sentiment
 
 def predict(review_text):

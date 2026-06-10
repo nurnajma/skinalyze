@@ -3,6 +3,8 @@ import pandas as pd
 import re
 from sklearn.model_selection import train_test_split
 from sklearn.utils import resample
+from nltk.stem import WordNetLemmatizer
+lemmatizer = WordNetLemmatizer()
 
 # =========================
 # 1️⃣ LOAD FINAL DATASET
@@ -26,11 +28,12 @@ print("Total rows:", len(data))
 # =========================
 
 def clean_text(text):
-    text = str(text).lower()
-    text = re.sub(r"http\S+", "", text)
-    text = re.sub(r"[^a-z\s]", "", text)
-    text = re.sub(r"\s+", " ", text)
-    return text.strip()
+    text  = str(text).lower()
+    text  = re.sub(r"http\S+", "", text)
+    text  = re.sub(r"[^a-z\s]", "", text)
+    text  = re.sub(r"\s+", " ", text).strip()
+    words = [lemmatizer.lemmatize(w) for w in text.split()]
+    return " ".join(words)
 
 data["clean_review"] = data["review_text"].apply(clean_text)
 data = data[data["clean_review"].str.len() > 2]
