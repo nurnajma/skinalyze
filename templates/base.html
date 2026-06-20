@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Skinalyze</title>
 
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='favicon.ico') }}">
+
     <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -20,8 +23,27 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display&display=swap"
         rel="stylesheet">
 
+    <script>
+        (function () {
+            try {
+                const stored = localStorage.getItem('skinalyze-theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const chosen = stored || (prefersDark ? 'dark' : 'light');
+
+                document.documentElement.setAttribute('data-theme', chosen);
+                document.documentElement.classList.add('disable-transitions');
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    if (document.body) document.body.setAttribute('data-theme', chosen);
+                    requestAnimationFrame(() => setTimeout(() => document.documentElement.classList.remove('disable-transitions'), 50));
+                });
+            } catch (e) { /* noop */ }
+        })();
+    </script>
+
     <!-- YOUR CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
 </head>
 
 <body class="overflow-x-hidden" data-theme="light" data-page="{{ page|default('') }}">
@@ -38,7 +60,7 @@
     </div>
 
     <div id="toast"></div>
-    
+
 </body>
 
 </html>

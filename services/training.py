@@ -47,8 +47,7 @@ X_test = vectorizer.transform(test["clean_review"])
 
 print("\nTraining Aspect Classifier (SVM)...")
 
-aspect_model = LinearSVC(C=1.5, class_weight="balanced"
-)
+aspect_model = LinearSVC(C=1.5, class_weight="balanced")
 aspect_model.fit(X_train, train["aspect"])
 
 aspect_pred = aspect_model.predict(X_test)

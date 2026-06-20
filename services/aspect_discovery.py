@@ -57,3 +57,44 @@ print(freq_df.head(30))
 freq_df.to_csv(os.path.join(DATA_FOLDER, "bow_top_words.csv"), index=False)
 
 print("Aspect discovery complete ✅")
+
+# define aspect keyword groups
+aspect_keywords = {
+    "effectiveness": [
+        "effective", "works", "hydrating", "moisturizing", "hydrated",
+        "moisturized", "absorbs", "absorbed", "glowing", "improved",
+        "difference", "results", "nourishing", "brightening", "cleared"
+    ],
+    "texture": [
+        "smooth", "lightweight", "thick", "sticky", "greasy", "oily",
+        "heavy", "light", "silky", "creamy", "fluffy", "watery",
+        "consistency", "texture", "spreadable", "absorbed"
+    ],
+    "packaging": [
+        "bottle", "pump", "packaging", "container", "tube", "jar",
+        "dispenser", "cap", "lid", "box", "travel", "size", "seal"
+    ],
+    "price": [
+        "expensive", "affordable", "cheap", "price", "worth", "value",
+        "overpriced", "pricey", "costly", "inexpensive", "reasonable",
+        "budget", "money"
+    ]
+}
+
+# assign top words to aspects
+freq_df["aspect"] = None
+
+for aspect, keywords in aspect_keywords.items():
+    mask = freq_df["word"].isin(keywords)
+    freq_df.loc[mask, "aspect"] = aspect
+
+# show only aspect-relevant words, drop filler words
+aspect_df = freq_df[freq_df["aspect"].notna()].sort_values(
+    by=["aspect", "frequency"], ascending=[True, False]
+)
+
+print("\nKeywords by Aspect:")
+print(aspect_df.groupby("aspect").head(10).to_string())
+
+# save
+aspect_df.to_csv(os.path.join(DATA_FOLDER, "aspect_keywords.csv"), index=False)

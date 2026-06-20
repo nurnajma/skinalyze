@@ -212,13 +212,13 @@ function safeDestroy(chart) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const savedTheme = localStorage.getItem('skinalyze-theme') || 'light';
-    document.body.setAttribute('data-theme', savedTheme);
-    updateThemeIcon(savedTheme);
+  const savedTheme = localStorage.getItem('skinalyze-theme') || document.documentElement.getAttribute('data-theme') || 'light';
+  document.body.setAttribute('data-theme', savedTheme);
+  updateThemeIcon(savedTheme);
 
-    if (document.body.dataset.page === 'dashboard') {
-        renderChart();
-    }
+  if (document.body.dataset.page === 'dashboard') {
+    renderChart();
+  }
 });
 
 // animated counters

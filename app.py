@@ -42,9 +42,19 @@ def dashboard():
 
     word_counts = Counter(all_words)
     top_words   = [[word, count] for word, count in word_counts.most_common(80)]
+    
+    # per-aspect word clouds
+    aspect_words = {}
+    for aspect in aspects:
+        aspect_reviews = df[df["aspect"] == aspect]["review_text"].dropna()
+        words = []
+        for review in aspect_reviews:
+            words.extend([w for w in str(review).lower().split() if len(w) > 3])
+        counts = Counter(words)
+        aspect_words[aspect] = [[word, count] for word, count in counts.most_common(50)]
     # ────────────────────────────────────────────────────────────
 
-    return render_template("dashboard.html",       # ← return is LAST
+    return render_template("dashboard.html",      
         summary     = summary,
         aspects     = aspects,
         pos_values  = [round(df[df["aspect"]==a]["sentiment"].eq("positive").mean()*100) for a in aspects],
@@ -53,6 +63,7 @@ def dashboard():
         dist_labels = df["aspect"].value_counts().index.tolist(),
         dist_values = df["aspect"].value_counts().tolist(),
         top_words   = top_words,
+        aspect_words = aspect_words,
         page        = "dashboard",
         active      = "dashboard"
     )

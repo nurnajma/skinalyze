@@ -72,7 +72,24 @@
         <canvas id="wordCloudCanvas"></canvas>
       </div>
     </div>
+  </div>
 
+  <!-- Per-Aspect Word Clouds — full width, outside the grid -->
+  <div>
+    <h4 class="text-xl font-bold serif mb-1" style="color: var(--deep-blue);">Top Words by Aspect</h4>
+    <p class="text-sm mb-6" style="color: var(--text-muted);">Most frequently used words within each aspect category</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {% for aspect, words in aspect_words.items() %}
+      <div class="glass-card p-6">
+        <h5 class="text-base font-bold mb-4" style="color: var(--deep-blue);">{{ aspect | capitalize }}</h5>
+        <div class="relative w-full flex items-center justify-center" style="height:220px;">
+          <canvas id="wordcloud-{{ aspect }}"></canvas>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
 
 </section>
 
@@ -186,6 +203,32 @@
     backgroundColor: 'transparent',
     shrinkToFit: true,
     drawOutOfBound: false
+  });
+
+  // per-aspect word clouds
+  const aspectWordData = {{ aspect_words | tojson }};
+
+  Object.entries(aspectWordData).forEach(([aspect, words]) => {
+    const overallCanvas = document.getElementById(`wordcloud-${aspect}`);
+    if (!overallCanvas) return;
+
+    overallCanvas.width = overallCanvas.parentElement.offsetWidth;
+    overallCanvas.height = 220;
+
+    WordCloud(overallCanvas, {
+      list: words,
+      gridSize: 10,
+      weightFactor: function (size) { return Math.log2(size) * 5; },
+      fontFamily: 'Plus Jakarta Sans, sans-serif',
+      color: function () {
+        const colors = ['#1E3A8A', '#3B82F6', '#60A5FA', '#93C5FD'];
+        return colors[Math.floor(Math.random() * colors.length)];
+      },
+      rotateRatio: 0.2,
+      backgroundColor: 'transparent',
+      shrinkToFit: true,
+      drawOutOfBound: false
+    });
   });
 </script>
 
