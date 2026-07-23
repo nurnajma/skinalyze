@@ -13,6 +13,7 @@ warnings.filterwarnings("ignore")
 # ─── paths ──────────────────────────────────────────────────────────────────
 BASE_DIR     = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_FOLDER  = os.path.join(BASE_DIR, "static", "data")
+MODEL_FOLDER = os.path.join(BASE_DIR, "models")
 
 train = pd.read_csv(os.path.join(DATA_FOLDER, "train_processed_balanced.csv"))
 test  = pd.read_csv(os.path.join(DATA_FOLDER, "test_processed.csv"))
@@ -141,3 +142,13 @@ best_sent = max(sent_results, key=lambda x: sent_results[x]["F1 (Macro)"])
 print(f"\n  Best model: {best_sent} (F1 = {sent_results[best_sent]['F1 (Macro)']}%)\n")
 
 print("Done.")
+
+import json
+comparison = {
+    "aspect": aspect_results,
+    "sentiment": sent_results,
+    "best_aspect": best_aspect,
+    "best_sentiment": best_sent,
+}
+with open(os.path.join(MODEL_FOLDER, "comparison.json"), "w") as f:
+    json.dump(comparison, f, indent=2)

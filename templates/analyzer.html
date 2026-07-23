@@ -2,90 +2,277 @@
 {% block content %}
 
 <section class="animate-fade-in">
-    <div class="max-w-3xl mx-auto">
-        <header class="text-center mb-10">
-            <h1 class="text-4xl font-bold serif mb-4" style="color: var(--deep-blue);">Sentiment Analyzer</h1>
-            <p style="color: var(--text-muted);">Our ML dissects skincare product reviews to detect emotions and
-                efficacy.</p>
-        </header>
+  <div class="max-w-4xl mx-auto">
 
+    <header class="text-center mb-8">
+      <h1 class="text-4xl font-bold serif mb-3" style="color: var(--deep-blue);">Review Intelligence</h1>
+      <p style="color: var(--text-muted);">
+        Analyze a single customer review, or upload a whole batch to see what your
+        customers are really telling your product team.
+      </p>
+    </header>
 
-
-        <div class="glass-card p-8 shadow-xl">
-            <label class="block text-sm font-bold mb-2 uppercase tracking-wide" style="color: var(--text-muted);">Paste
-                Product Review</label>
-
-            <!-- sample buttons -->
-            <div class="flex flex-wrap gap-2 mb-3">
-                <!-- <span class="text-xs font-bold uppercase tracking-wide" style="color: var(--text-muted);">Try a
-                    sample:</span> -->
-                <button
-                    onclick="setSample('The texture is so smooth and lightweight, love how it absorbs quickly without feeling greasy.')"
-                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
-                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
-                    Texture ✨
-                </button>
-                <button
-                    onclick="setSample('The packaging broke after a week and the pump stopped working completely. Very disappointing.')"
-                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
-                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
-                    Packaging 📦
-                </button>
-                <button onclick="setSample('Way too expensive for such a small amount. Not worth the price at all.')"
-                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
-                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
-                    Price 💰
-                </button>
-                <button
-                    onclick="setSample('This serum is incredibly effective, my skin feels so much more hydrated and the dark spots have visibly improved after two weeks.')"
-                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
-                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
-                    Effectiveness 💧
-                </button>
-                <button
-                    onclick="setSample('The texture is so smooth and lightweight, but the packaging broke after a week. Also a bit pricey for the amount you get.')"
-                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
-                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
-                    Multi-aspect 🔍
-                </button>
-            </div>
-
-            <textarea id="analyzer-input" rows="5"
-                class="w-full p-4 rounded-xl border focus:ring-2 focus:border-transparent outline-none transition-all"
-                style="background: var(--primary-bg); border-color: var(--soft-blue); color: var(--text-dark);"
-                placeholder="Paste text here..."></textarea>
-
-            <div class="mt-4 flex justify-between items-center">
-                <button onclick="clearAnalyzer()" class="px-4 py-2 hover:text-gray-700"
-                    style="color: var(--text-muted);">Clear</button>
-                <button onclick="analyzeSentiment()" id="analyze-btn"
-                    class="text-white px-10 py-3 rounded-full font-bold hover:shadow-lg transform active:scale-95 transition-all"
-                    style="background: var(--deep-blue);">Run Analysis</button>
-            </div>
-
-            <!-- Compact results — inline below the button -->
-            <div id="analyzer-result" class="hidden mt-6 animate-fade-in border-t pt-6"
-                style="border-color: var(--soft-blue);">
-
-                <!-- Summary row -->
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-3">
-                        <span class="text-sm font-bold uppercase tracking-wide"
-                            style="color: var(--text-muted);">Overall</span>
-                        <span id="result-badge"
-                            class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">—</span>
-                    </div>
-                    <span class="text-sm" style="color: var(--text-muted);">
-                        <span id="aspects-count" class="font-bold" style="color: var(--deep-blue);">0</span> aspect(s)
-                        detected
-                    </span>
-                </div>
-
-                <!-- Compact aspect rows -->
-                <div id="aspects-container" class="space-y-1"></div>
-            </div>
-        </div>
+    <!-- Mode toggle -->
+    <div class="flex justify-center mb-8">
+      <div class="inline-flex rounded-full p-1" style="background: var(--accent-light);">
+        <button id="tab-single" onclick="switchMode('single')"
+          class="mode-tab px-6 py-2 rounded-full text-sm font-bold transition-all">
+          <i class="fa-solid fa-magnifying-glass mr-2"></i>Quick Check
+        </button>
+        <button id="tab-batch" onclick="switchMode('batch')"
+          class="mode-tab px-6 py-2 rounded-full text-sm font-bold transition-all">
+          <i class="fa-solid fa-layer-group mr-2"></i>Bulk Analysis
+        </button>
+      </div>
     </div>
+
+    <!-- ───────────────────────── QUICK CHECK ───────────────────────── -->
+    <div id="panel-single">
+      <div class="glass-card p-8 shadow-xl">
+        <label class="block text-sm font-bold mb-2 uppercase tracking-wide" style="color: var(--text-muted);">
+          Paste a product review
+        </label>
+
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button onclick="setSample('The texture is so smooth and lightweight, love how it absorbs quickly without feeling greasy.')"
+            class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+            style="border-color: var(--soft-blue); color: var(--deep-blue);">Texture ✨</button>
+          <button onclick="setSample('The packaging broke after a week and the pump stopped working completely. Very disappointing.')"
+            class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+            style="border-color: var(--soft-blue); color: var(--deep-blue);">Packaging 📦</button>
+          <button onclick="setSample('Way too expensive for such a small amount. Not worth the price at all.')"
+            class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+            style="border-color: var(--soft-blue); color: var(--deep-blue);">Price 💰</button>
+          <button onclick="setSample('This serum is incredibly effective, my skin feels so much more hydrated and the dark spots have visibly improved after two weeks.')"
+            class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+            style="border-color: var(--soft-blue); color: var(--deep-blue);">Effectiveness 💧</button>
+          <button onclick="setSample('The texture is so smooth and lightweight, but the packaging broke after a week. Also a bit pricey for the amount you get.')"
+            class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+            style="border-color: var(--soft-blue); color: var(--deep-blue);">Multi-aspect 🔍</button>
+        </div>
+
+        <textarea id="analyzer-input" rows="5"
+          class="w-full p-4 rounded-xl border focus:ring-2 focus:border-transparent outline-none transition-all"
+          style="background: var(--primary-bg); border-color: var(--soft-blue); color: var(--text-dark);"
+          placeholder="Paste a single review here..."></textarea>
+
+        <div class="mt-4 flex justify-between items-center">
+          <button onclick="clearAnalyzer()" class="px-4 py-2 hover:text-gray-700" style="color: var(--text-muted);">Clear</button>
+          <button onclick="analyzeSentiment()" id="analyze-btn"
+            class="text-white px-10 py-3 rounded-full font-bold hover:shadow-lg transform active:scale-95 transition-all"
+            style="background: var(--deep-blue);">Run Analysis</button>
+        </div>
+
+        <div id="analyzer-result" class="hidden mt-6 animate-fade-in border-t pt-6" style="border-color: var(--soft-blue);">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-bold uppercase tracking-wide" style="color: var(--text-muted);">Overall</span>
+              <span id="result-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">—</span>
+            </div>
+            <span class="text-sm" style="color: var(--text-muted);">
+              <span id="aspects-count" class="font-bold" style="color: var(--deep-blue);">0</span> aspect(s) detected
+            </span>
+          </div>
+          <div id="aspects-container" class="space-y-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────── BULK ANALYSIS ───────────────────────── -->
+    <div id="panel-batch" class="hidden">
+      <div class="glass-card p-8 shadow-xl">
+
+        <div class="flex items-start gap-3 mb-6 p-4 rounded-xl" style="background: var(--accent-light);">
+          <i class="fa-solid fa-circle-info mt-1" style="color: var(--deep-blue);"></i>
+          <p class="text-sm" style="color: var(--text-dark);">
+            Upload your product's customer reviews and Skinalyze returns a
+            <strong>brand report</strong>: sentiment per aspect, a ranked list of what to fix
+            first, and the team that owns each issue.
+          </p>
+        </div>
+
+        <!-- CSV upload -->
+        <label class="block text-sm font-bold mb-2 uppercase tracking-wide" style="color: var(--text-muted);">
+          Upload a CSV of reviews
+        </label>
+        <label id="drop-zone"
+          class="flex flex-col items-center justify-center gap-2 p-8 rounded-xl border-2 border-dashed cursor-pointer transition-all hover:shadow-sm mb-2"
+          style="border-color: var(--soft-blue); background: var(--primary-bg);">
+          <i class="fa-solid fa-file-csv text-3xl" style="color: var(--soft-blue);"></i>
+          <span id="file-label" class="text-sm font-semibold" style="color: var(--deep-blue);">Choose a .csv file</span>
+          <span class="text-xs" style="color: var(--text-muted);">We auto-detect a review / text / comment column</span>
+          <input id="batch-file" type="file" accept=".csv" class="hidden" onchange="onFilePicked(this)">
+        </label>
+
+        <div class="flex items-center gap-3 my-5">
+          <div class="flex-1 h-px" style="background: var(--soft-blue); opacity:.4;"></div>
+          <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--text-muted);">or paste reviews</span>
+          <div class="flex-1 h-px" style="background: var(--soft-blue); opacity:.4;"></div>
+        </div>
+
+        <textarea id="batch-input" rows="6"
+          class="w-full p-4 rounded-xl border focus:ring-2 focus:border-transparent outline-none transition-all"
+          style="background: var(--primary-bg); border-color: var(--soft-blue); color: var(--text-dark);"
+          placeholder="One review per line...&#10;The texture feels lightweight and absorbs fast.&#10;The pump broke within a week, terrible packaging.&#10;Overpriced for the amount you get."></textarea>
+
+        <div class="mt-4 flex justify-between items-center">
+          <button onclick="clearBatch()" class="px-4 py-2 hover:text-gray-700" style="color: var(--text-muted);">Clear</button>
+          <button onclick="loadSampleBatch()" class="text-xs px-3 py-1 rounded-full border" style="border-color: var(--soft-blue); color: var(--deep-blue);">Load sample set</button>
+          <button onclick="analyzeBatch()" id="batch-btn"
+            class="text-white px-10 py-3 rounded-full font-bold hover:shadow-lg transform active:scale-95 transition-all"
+            style="background: var(--deep-blue);">Run Brand Report</button>
+        </div>
+      </div>
+
+      <!-- BATCH RESULTS -->
+      <div id="batch-result" class="hidden mt-8 animate-fade-in space-y-8">
+
+        <!-- summary cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card p-6 border-l-4" style="border-color: var(--soft-blue);">
+            <p class="text-sm uppercase tracking-wider font-bold mb-2" style="color: var(--text-muted);">Reviews Analyzed</p>
+            <h3 id="batch-total" class="text-4xl font-bold" style="color: var(--deep-blue);">0</h3>
+          </div>
+          <div class="glass-card p-6 border-l-4" style="border-color: var(--accent-light);">
+            <p class="text-sm uppercase tracking-wider font-bold mb-2" style="color: var(--text-muted);">Aspect Mentions</p>
+            <h3 id="batch-mentions" class="text-4xl font-bold" style="color: var(--deep-blue);">0</h3>
+          </div>
+          <div class="glass-card p-6 border-l-4" style="border-color: var(--deep-blue);">
+            <p class="text-sm uppercase tracking-wider font-bold mb-2" style="color: var(--text-muted);">Overall Net Sentiment</p>
+            <h3 id="batch-net" class="text-4xl font-bold" style="color: var(--deep-blue);">0</h3>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="downloadBatchCSV()" class="text-white px-6 py-3 rounded-full font-bold hover:shadow-lg transition-all" style="background: var(--deep-blue);">
+            <i class="fa-solid fa-download mr-2"></i>Download results (CSV)
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </section>
+
+<script>
+  // ── mode toggle ──
+  function switchMode(mode) {
+    const single = document.getElementById('panel-single');
+    const batch  = document.getElementById('panel-batch');
+    const ts = document.getElementById('tab-single');
+    const tb = document.getElementById('tab-batch');
+    const on  = 'background: var(--deep-blue); color:#fff;';
+    const off = 'background: transparent; color: var(--deep-blue);';
+    if (mode === 'batch') {
+      single.classList.add('hidden'); batch.classList.remove('hidden');
+      tb.setAttribute('style', on); ts.setAttribute('style', off);
+    } else {
+      batch.classList.add('hidden'); single.classList.remove('hidden');
+      ts.setAttribute('style', on); tb.setAttribute('style', off);
+    }
+  }
+  switchMode('single');
+
+  // ── batch input handling ──
+  let batchFile = null;
+  let lastBatchData = null;
+
+  function onFilePicked(input) {
+    batchFile = input.files[0] || null;
+    document.getElementById('file-label').textContent =
+      batchFile ? batchFile.name : 'Choose a .csv file';
+  }
+  function clearBatch() {
+    document.getElementById('batch-input').value = '';
+    document.getElementById('batch-file').value = '';
+    batchFile = null;
+    document.getElementById('file-label').textContent = 'Choose a .csv file';
+    document.getElementById('batch-result').classList.add('hidden');
+  }
+  function loadSampleBatch() {
+    document.getElementById('batch-input').value =
+`The texture is silky and sinks in fast, my skin loves it.
+Packaging arrived cracked and the pump jams every time.
+Way overpriced for such a tiny bottle, not worth it.
+My dark spots faded noticeably after three weeks.
+The pump broke within days, really poor packaging quality.
+Feels greasy and heavy, hated how it sat on my skin.
+Great value for the size, does exactly what it promises.
+Did nothing for my acne even after a month, so disappointed.
+Lightweight, non-greasy and absorbs in seconds — lovely texture.
+The bottle leaks in my bag, the cap doesn't seal properly.
+A little pricey but honestly worth every cent for the results.
+Cleared my breakouts faster than anything else I've tried.`;
+  }
+
+  async function analyzeBatch() {
+    const text = document.getElementById('batch-input').value.trim();
+    const btn = document.getElementById('batch-btn');
+
+    if (!batchFile && !text) {
+      showToast('Upload a CSV or paste some reviews first.', 'error');
+      return;
+    }
+
+    btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Building report...';
+    btn.disabled = true;
+
+    try {
+      let response;
+      if (batchFile) {
+        const fd = new FormData();
+        fd.append('file', batchFile);
+        response = await fetch('/analyze-batch', { method: 'POST', body: fd });
+      } else {
+        const reviews = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        response = await fetch('/analyze-batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reviews })
+        });
+      }
+      const data = await response.json();
+      if (!response.ok) { showToast(data.error || 'Batch analysis failed.', 'error'); return; }
+      lastBatchData = data;
+      renderBatch(data);
+      if (data.truncated) showToast('Showing first ' + data.max_batch + ' reviews.', 'error');
+    } catch (e) {
+      console.error(e);
+      showToast('Something went wrong. Please try again.', 'error');
+    } finally {
+      btn.innerHTML = 'Run Brand Report';
+      btn.disabled = false;
+    }
+  }
+
+  function renderBatch(d) {
+    document.getElementById('batch-total').textContent = d.total_reviews;
+    document.getElementById('batch-mentions').textContent = d.total_mentions;
+    const netEl = document.getElementById('batch-net');
+    netEl.textContent = (d.overall_net > 0 ? '+' : '') + d.overall_net;
+    netEl.style.color = d.overall_net >= 0 ? '#2D6A4F' : '#A4161A';
+
+    document.getElementById('batch-result').classList.remove('hidden');
+    document.getElementById('batch-result').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function downloadBatchCSV() {
+    if (!lastBatchData) return;
+    const rows = [['review','texture','effectiveness','packaging','price']];
+    lastBatchData.details.forEach(d => {
+      const a = d.aspects || {};
+      const esc = s => `"${String(s).replace(/"/g,'""')}"`;
+      rows.push([
+        esc(d.review), a.texture||'', a.effectiveness||'', a.packaging||'', a.price||''
+      ]);
+    });
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type:'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'skinalyze_brand_report.csv';
+    link.click(); URL.revokeObjectURL(url);
+  }
+</script>
 
 {% endblock %}

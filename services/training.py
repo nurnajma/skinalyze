@@ -5,11 +5,26 @@ from sklearn.svm import LinearSVC
 from sklearn.metrics import classification_report
 import joblib
 from sentiment_lexicon import count_sentiment_words
+import matplotlib.pyplot as plt
+import seaborn as sns
 from scipy.sparse import hstack
 import sklearn.metrics as sm
 import json
 from sklearn.preprocessing import OneHotEncoder
 import numpy as np
+
+
+def plot_confusion_matrix(cm, labels, title, filename=None):
+    plt.figure(figsize=(8, 6))
+    sns.heatmap(cm, annot=True, fmt="d", cmap="Blues",
+                xticklabels=labels, yticklabels=labels)
+    plt.ylabel("True")
+    plt.xlabel("Predicted")
+    plt.title(title)
+    if filename:
+        plt.savefig(filename, bbox_inches="tight")
+    plt.close()
+
 
 # =========================
 # 1️⃣ LOAD DATA
@@ -47,7 +62,7 @@ X_test = vectorizer.transform(test["clean_review"])
 
 print("\nTraining Aspect Classifier (SVM)...")
 
-aspect_model = LinearSVC(C=1.5, class_weight="balanced")
+aspect_model = LinearSVC(C=1.5, class_weight="balanced", random_state=42)
 aspect_model.fit(X_train, train["aspect"])
 
 aspect_pred = aspect_model.predict(X_test)
@@ -57,6 +72,16 @@ print(classification_report(test["aspect"], aspect_pred))
 
 print("\nAspect Confusion Matrix:")
 print(sm.confusion_matrix(test["aspect"], aspect_pred))
+aspect_labels = sorted(train["aspect"].unique())
+aspect_cm = sm.confusion_matrix(test["aspect"], aspect_pred, labels=aspect_labels)
+plot_confusion_matrix(
+    aspect_cm,
+    aspect_labels,
+    "Aspect Confusion Matrix",
+    os.path.join(MODELS_FOLDER, "aspect_confusion.png")
+)
+
+print("\nAspect Accuracy:", sm.accuracy_score(test["aspect"], aspect_pred))
 
 # =========================
 # 4️⃣ SENTIMENT CLASSIFIER
@@ -97,7 +122,7 @@ X_test_sent  = hstack([X_test,  X_test_char,  lexicon_test,  aspect_test_feat])
 # find best C with cross-validation
 param_grid = {'C': [0.1, 0.5, 1.0, 1.5, 2.0]}
 grid = GridSearchCV(
-    LinearSVC(class_weight="balanced", max_iter=2000),
+    LinearSVC(class_weight="balanced", max_iter=2000, random_state=42),
     param_grid, cv=5, scoring='f1_macro', n_jobs=-1
 )
 grid.fit(X_train_sent, train["sentiment"])
@@ -112,6 +137,14 @@ print(classification_report(test["sentiment"], sentiment_pred))
 
 print("\nSentiment Confusion Matrix:")
 print(sm.confusion_matrix(test["sentiment"], sentiment_pred))
+sent_labels = ["negative", "neutral", "positive"]
+sent_cm = sm.confusion_matrix(test["sentiment"], sentiment_pred, labels=sent_labels)
+plot_confusion_matrix(
+    sent_cm,
+    sent_labels,
+    "Sentiment Confusion Matrix",
+    os.path.join(MODELS_FOLDER, "sentiment_confusion.png")
+)
 
 print("\nSentiment Accuracy:", sm.accuracy_score(test["sentiment"], sentiment_pred))
 

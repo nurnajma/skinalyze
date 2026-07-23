@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SKINALYZE | Intelligent Skincare Informatics</title>
+    <title>SKINALYZE | Review Intelligence for Beauty Brands</title>
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -82,23 +82,24 @@
             <!-- Left: Text -->
             <div class="text-white">
                 <span class="uppercase tracking-[0.3em] text-xs font-bold opacity-80 mb-3 block">
-                    Skincare Informatics
+                    Review Intelligence for Beauty Brands
                 </span>
                 <h1 class="text-5xl md:text-6xl font-bold serif leading-tight mb-4">
                     <span id="typed-text"></span><span class="animate-pulse">|</span>
                 </h1>
                 <p class="text-base md:text-lg opacity-90 mb-7 max-w-xl leading-relaxed">
-                    Decode skincare product reviews instantly. The ML sentiment analysis uncovers the truth behind
-                    effectiveness, texture, packaging, and price.
+                    Turn thousands of customer reviews into product decisions. Skinalyze breaks down
+                    sentiment across effectiveness, texture, packaging, and price — then tells your
+                    team what to fix first.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4">
                     <a href="{{ url_for('dashboard') }}"
                         class="px-8 py-3 bg-white text-[#1E3A8A] rounded-full font-bold text-center hover:shadow-2xl transition-all transform hover:-translate-y-1">
-                        View Analytics Dashboard
+                        View Dashboard
                     </a>
                     <a href="{{ url_for('analyzer') }}"
                         class="px-8 py-3 bg-transparent border-2 border-white/50 text-white rounded-full font-bold text-center hover:bg-white/10 transition-all">
-                        Try Sentiment Analyzer
+                        Analyze Your Reviews
                     </a>
                 </div>
             </div>
@@ -108,33 +109,6 @@
                 <div class="glass p-4 rounded-[40px] shadow-2xl floating">
                     <img src="https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&q=80&w=800"
                         alt="Skincare Product" class="rounded-[32px] w-full h-[380px] object-cover">
-
-                    <!-- Badge — corrected to actual model accuracy -->
-                    <!-- replace the existing badge div -->
-                    <div class="absolute -bottom-5 -left-6 glass p-4 rounded-2xl shadow-xl">
-                        <div class="flex flex-col gap-3">
-                            <div class="flex items-center gap-3">
-                                <div class="p-2 bg-green-100 text-green-600 rounded-lg">
-                                    <i class="fa-solid fa-chart-bar text-sm"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs text-gray-500 uppercase font-bold">Aspect Accuracy</div>
-                                    <div class="text-lg font-bold text-[#1E3A8A]">{{ scores.aspect_accuracy }}% SVM
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="flex items-center gap-3">
-                                <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">
-                                    <i class="fa-solid fa-face-smile text-sm"></i>
-                                </div>
-                                <div>
-                                    <div class="text-xs text-gray-500 uppercase font-bold">Sentiment Accuracy</div>
-                                    <div class="text-lg font-bold text-[#1E3A8A]">{{ scores.sentiment_accuracy }}% SVM
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -142,7 +116,7 @@
     </section>
 
     <script>
-        const phrases = ["Science Meets Self-Care.", "Decode Your Skincare.", "Know What Works."];
+        const phrases = ["Listen at Scale.", "Know What to Fix.", "Reviews into Roadmaps."];
         let pi = 0, ci = 0, deleting = false;
 
         function type() {

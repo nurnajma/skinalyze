@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="animate-fade-in">
+    <div class="max-w-3xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold serif mb-4" style="color: var(--deep-blue);">Sentiment Analyzer</h1>
+            <p style="color: var(--text-muted);">Our ML dissects skincare product reviews to detect emotions and
+                efficacy.</p>
+        </header>
+
+        <div class="glass-card p-8 shadow-xl">
+            <label class="block text-sm font-bold mb-2 uppercase tracking-wide" style="color: var(--text-muted);">Paste
+                Product Review</label>
+
+            <!-- sample buttons -->
+            <div class="flex flex-wrap gap-2 mb-3">
+                <!-- <span class="text-xs font-bold uppercase tracking-wide" style="color: var(--text-muted);">Try a
+                    sample:</span> -->
+                <button
+                    onclick="setSample('The texture is so smooth and lightweight, love how it absorbs quickly without feeling greasy.')"
+                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
+                    Texture ✨
+                </button>
+                <button
+                    onclick="setSample('The packaging broke after a week and the pump stopped working completely. Very disappointing.')"
+                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
+                    Packaging 📦
+                </button>
+                <button onclick="setSample('Way too expensive for such a small amount. Not worth the price at all.')"
+                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
+                    Price 💰
+                </button>
+                <button
+                    onclick="setSample('This serum is incredibly effective, my skin feels so much more hydrated and the dark spots have visibly improved after two weeks.')"
+                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
+                    Effectiveness 💧
+                </button>
+                <button
+                    onclick="setSample('The texture is so smooth and lightweight, but the packaging broke after a week. Also a bit pricey for the amount you get.')"
+                    class="text-xs px-3 py-1 rounded-full border transition-all hover:shadow-sm"
+                    style="border-color: var(--soft-blue); color: var(--deep-blue);">
+                    Multi-aspect 🔍
+                </button>
+            </div>
+
+            <textarea id="analyzer-input" rows="5"
+                class="w-full p-4 rounded-xl border focus:ring-2 focus:border-transparent outline-none transition-all"
+                style="background: var(--primary-bg); border-color: var(--soft-blue); color: var(--text-dark);"
+                placeholder="Paste text here..."></textarea>
+
+            <div class="mt-4 flex justify-between items-center">
+                <button onclick="clearAnalyzer()" class="px-4 py-2 hover:text-gray-700"
+                    style="color: var(--text-muted);">Clear</button>
+                <button onclick="analyzeSentiment()" id="analyze-btn"
+                    class="text-white px-10 py-3 rounded-full font-bold hover:shadow-lg transform active:scale-95 transition-all"
+                    style="background: var(--deep-blue);">Run Analysis</button>
+            </div>
+
+            <!-- Compact results — inline below the button -->
+            <div id="analyzer-result" class="hidden mt-6 animate-fade-in border-t pt-6"
+                style="border-color: var(--soft-blue);">
+
+                <!-- Summary row -->
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-bold uppercase tracking-wide"
+                            style="color: var(--text-muted);">Overall</span>
+                        <span id="result-badge"
+                            class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest">—</span>
+                    </div>
+                    <span class="text-sm" style="color: var(--text-muted);">
+                        <span id="aspects-count" class="font-bold" style="color: var(--deep-blue);">0</span> aspect(s)
+                        detected
+                    </span>
+                </div>
+
+                <!-- Compact aspect rows -->
+                <div id="aspects-container" class="space-y-1"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

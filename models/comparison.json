@@ -1,0 +1,56 @@
+{
+  "aspect": {
+    "Naive Bayes": {
+      "Accuracy": 83.43,
+      "Precision": 84.39,
+      "Recall": 83.2,
+      "F1 (Macro)": 83.34
+    },
+    "Logistic Regression": {
+      "Accuracy": 85.64,
+      "Precision": 86.0,
+      "Recall": 86.03,
+      "F1 (Macro)": 85.7
+    },
+    "Random Forest": {
+      "Accuracy": 77.9,
+      "Precision": 79.73,
+      "Recall": 78.63,
+      "F1 (Macro)": 78.32
+    },
+    "SVM (LinearSVC)": {
+      "Accuracy": 82.87,
+      "Precision": 83.83,
+      "Recall": 83.45,
+      "F1 (Macro)": 83.07
+    }
+  },
+  "sentiment": {
+    "Naive Bayes": {
+      "Accuracy": 64.09,
+      "Precision": 64.32,
+      "Recall": 64.25,
+      "F1 (Macro)": 64.23
+    },
+    "Logistic Regression": {
+      "Accuracy": 61.88,
+      "Precision": 62.57,
+      "Recall": 62.06,
+      "F1 (Macro)": 62.19
+    },
+    "Random Forest": {
+      "Accuracy": 60.77,
+      "Precision": 60.67,
+      "Recall": 61.11,
+      "F1 (Macro)": 60.13
+    },
+    "SVM (LinearSVC)": {
+      "Accuracy": 64.64,
+      "Precision": 64.81,
+      "Recall": 64.77,
+      "F1 (Macro)": 64.75
+    }
+  },
+  "best_aspect": "Logistic Regression",
+  "best_sentiment": "SVM (LinearSVC)"
+}
